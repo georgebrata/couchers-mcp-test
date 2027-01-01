@@ -12,12 +12,16 @@ permissions:
 jobs:
   drift:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: grok4.7
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: grok4.7/package-lock.json
       - run: npm ci
       - name: Compare vendored protos with Couchers develop
         id: diff
@@ -38,7 +42,6 @@ jobs:
       - name: Sync, regenerate, and test
         if: steps.diff.outputs.changed == 'true'
         run: |
-          # Keep the committed pin until a human reviews the drift PR.
           rsync -a --include='*/' --include='*.proto' --exclude='*' .couchers-upstream/app/proto/api/ proto/api/
           npm run proto:gen
           npm run typecheck

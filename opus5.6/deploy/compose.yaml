@@ -1,0 +1,37 @@
+services:
+  couchers-mcp:
+    build: ..
+    restart: unless-stopped
+    environment:
+      COUCHERS_API_KEY_FILE: /run/secrets/couchers_api_key
+      COUCHERS_PUBLIC_URL: https://mcp.example.org
+      COUCHERS_HTTP_HOST: 0.0.0.0
+      COUCHERS_HTTP_PORT: 3737
+      COUCHERS_OPERATOR_PASSWORD_HASH: ${COUCHERS_OPERATOR_PASSWORD_HASH}
+      COUCHERS_OAUTH_DB: /data/oauth.sqlite
+      COUCHERS_TRUST_PROXY: loopback
+    volumes:
+      - oauth-data:/data
+    secrets:
+      - couchers_api_key
+    expose:
+      - '3737'
+
+  caddy:
+    image: caddy:2.10.2
+    restart: unless-stopped
+    ports:
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - couchers-mcp
+
+volumes:
+  oauth-data:
+  caddy-data:
+
+secrets:
+  couchers_api_key:
+    file: ./couchers_api_key

@@ -1,0 +1,56 @@
+name: opus5.6-ci
+
+on:
+  push:
+    paths:
+      - 'opus5.6/**'
+      - '.github/workflows/opus5.6-*.yml'
+  pull_request:
+    paths:
+      - 'opus5.6/**'
+      - '.github/workflows/opus5.6-*.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: opus5.6
+    strategy:
+      matrix:
+        node: [24, 26]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: opus5.6/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run proto:check
+      - run: npm run test:unit
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435
+      - name: Build image
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83
+        with:
+          context: opus5.6
+          load: true
+          tags: couchers-mcp-opus56:ci
+      - uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8
+        with:
+          image-ref: couchers-mcp-opus56:ci
+          severity: HIGH,CRITICAL
+          exit-code: 1

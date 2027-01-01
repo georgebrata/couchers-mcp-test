@@ -1,0 +1,30 @@
+{
+  "repo": "Couchers-org/couchers",
+  "branch": "develop",
+  "commit": "8d8c81cb6afc51ae8c065ed5193a022d5efa3f57",
+  "syncedAt": "2027-01-01T18:20:24.362Z",
+  "sourcePath": "app/proto/api",
+  "files": {
+    "account.proto": "91a14c95509db98eb682e47b4d77fc427363bf14ed3257d11b4da58279d5a5b9",
+    "annotations.proto": "016eacbb4ee9c2df7dbadcf20dc20bcc913af1a4d92ff3410f7bee5950a4521e",
+    "api.proto": "3a938af1d0cabed7675e44b6d8a3dec52fe2fd8c2e337099db312aa38163cc8e",
+    "auth.proto": "c086ea48bb9d2acc2e8a11a3cae3b4db39eaac1a6df7b8cc6e91ab3851f8def6",
+    "blocking.proto": "21dae877f54e036df1d93011ddf5964abb147b2064cf7da0bb3b04cf96fff456",
+    "communities.proto": "8c24dcbf13c32fcf87902e3649e9eac91aeec88f3b80dc48b64e381c873743b6",
+    "conversations.proto": "608b2df9db17f990354b2e7fe9b0fb57812c24bab645b8072a9378adb07b31de",
+    "discussions.proto": "e8424ac26f9c415ecf5c36086a7018a033031811b66417bfd0af6290c27c7379",
+    "events.proto": "d011a4ee5ed37e9a202e34f0e9ae841bde3257774bb64348ab73794693375bd0",
+    "google/api/annotations.proto": "bff7c47b78bd25d34e70efc06f49764ec24f55e665067b9be49e53e825250ce8",
+    "google/api/http.proto": "318d8693316003d9c6a289c9b488dac626ebba8192a507a0eb66cf2f8627ab93",
+    "google/api/httpbody.proto": "59272dfed24fb5c6e0e2c22ca1a1ecc7a64caf891cefa24e867e7f0004ed1fec",
+    "groups.proto": "6d0e911e7062d527065f60cc6b34cfa6ab93028538d82e6a58e05d1b4753e959",
+    "messages.proto": "2a1c119e9333082f1ccae8b17a3bf1c92a6d80bab80fefc01aa5ca508f262c3f",
+    "notifications.proto": "f5dfa7aab22d43f315be13d05cd394258db7eadcc861be7bce6e5b2628533df0",
+    "pages.proto": "878b6918499aba476ef1c27ca181c5ce64ef7595b6d059a64d72cc5685c33134",
+    "public_trips.proto": "9106a51792a5f815cbe95d1a7d583618fe137bf7441043377dcadc5bf2c65fab",
+    "references.proto": "f4d707ac8357a8be8cfdab35ce6048389c210efca59ebb384b84abaa112b9267",
+    "requests.proto": "c1a980deae1e9b82df20ddae2f997cfe1f57c29d7adda3fa8ddb689f02447a48",
+    "search.proto": "cac43c3df6ead0b7f2d0938b1fa90bcd2bf7de9fbc2061cbd6fea2aa903d8d88",
+    "threads.proto": "7c070a3283f2d1153d69cb73510d06036b01a04adccf4e004435f1a4459eadc5"
+  }
+}

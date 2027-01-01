@@ -1,0 +1,59 @@
+name: opus5.6-release
+
+on:
+  push:
+    tags:
+      - 'opus5.6-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      approved: ${{ steps.check.outputs.approved }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - id: check
+        run: |
+          approved=$(node -e "const a=require('./opus5.6/release-approval.json'); if(!a.approved || !a.approvalUrl){console.error('Release blocked until maintainers approve'); process.exit(1)}; console.log('true')")
+          echo "approved=$approved" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      packages: write
+    defaults:
+      run:
+        working-directory: opus5.6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: opus5.6/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:unit
+      - run: npm run build
+      - run: npm publish --provenance --access public
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435
+      - uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push multi-arch image
+        run: |
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            -t ghcr.io/${{ github.repository }}/couchers-mcp-opus56:${{ github.ref_name }} \
+            --push .
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac
+      - name: Sign image
+        run: cosign sign --yes ghcr.io/${{ github.repository }}/couchers-mcp-opus56:${{ github.ref_name }}

@@ -1,0 +1,207 @@
+{
+  "generatedAt": "2027-01-01T18:21:17.074Z",
+  "allowlist": [
+    "/org.couchers.api.core.API/Ping",
+    "/org.couchers.api.account.Account/GetAccountInfo",
+    "/org.couchers.api.core.API/GetUser",
+    "/org.couchers.api.core.API/GetLiteUsers",
+    "/org.couchers.api.core.API/ListFriends",
+    "/org.couchers.api.core.API/ListFriendRequests",
+    "/org.couchers.api.requests.Requests/ListHostRequests",
+    "/org.couchers.api.requests.Requests/GetHostRequest",
+    "/org.couchers.api.requests.Requests/GetHostRequestMessages",
+    "/org.couchers.api.requests.Requests/ListStays",
+    "/org.couchers.api.requests.Requests/GetResponseRate",
+    "/org.couchers.api.conversations.Conversations/ListMessageThreads",
+    "/org.couchers.api.conversations.Conversations/GetGroupChatMessages",
+    "/org.couchers.api.conversations.Conversations/SearchMessages",
+    "/org.couchers.api.search.Search/UserSearchV2",
+    "/org.couchers.api.search.Search/EventSearch",
+    "/org.couchers.api.events.Events/GetEvent",
+    "/org.couchers.api.references.References/ListReferences",
+    "/org.couchers.api.references.References/ListPendingReferencesToWrite",
+    "/org.couchers.api.public_trips.PublicTrips/ListPublicTrips",
+    "/org.couchers.api.public_trips.PublicTrips/ListPublicTripsByUser",
+    "/org.couchers.api.communities.Communities/ListUserCommunities",
+    "/org.couchers.api.communities.Communities/SearchCommunities",
+    "/org.couchers.notifications.Notifications/ListNotifications"
+  ],
+  "probeMethod": "/org.couchers.blocking.Blocking/GetBlockedUsers",
+  "methods": {
+    "/org.couchers.api.account.Account/GetAccountInfo": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "google.protobuf.Empty",
+      "responseType": "GetAccountInfoRes"
+    },
+    "/org.couchers.api.communities.Communities/ListUserCommunities": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "ListUserCommunitiesReq",
+      "responseType": "ListUserCommunitiesRes"
+    },
+    "/org.couchers.api.communities.Communities/SearchCommunities": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "SearchCommunitiesReq",
+      "responseType": "SearchCommunitiesRes"
+    },
+    "/org.couchers.api.conversations.Conversations/GetGroupChatMessages": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "GetGroupChatMessagesReq",
+      "responseType": "GetGroupChatMessagesRes"
+    },
+    "/org.couchers.api.conversations.Conversations/ListMessageThreads": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "ListMessageThreadsReq",
+      "responseType": "ListMessageThreadsRes"
+    },
+    "/org.couchers.api.conversations.Conversations/SearchMessages": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "SearchMessagesReq",
+      "responseType": "SearchMessagesRes"
+    },
+    "/org.couchers.api.core.API/GetLiteUsers": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "GetLiteUsersReq",
+      "responseType": "GetLiteUsersRes"
+    },
+    "/org.couchers.api.core.API/GetUser": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "GetUserReq",
+      "responseType": "User"
+    },
+    "/org.couchers.api.core.API/ListFriendRequests": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "google.protobuf.Empty",
+      "responseType": "ListFriendRequestsRes"
+    },
+    "/org.couchers.api.core.API/ListFriends": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "google.protobuf.Empty",
+      "responseType": "ListFriendsRes"
+    },
+    "/org.couchers.api.core.API/Ping": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "PingReq",
+      "responseType": "PingRes"
+    },
+    "/org.couchers.api.events.Events/GetEvent": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "GetEventReq",
+      "responseType": "Event"
+    },
+    "/org.couchers.api.public_trips.PublicTrips/ListPublicTrips": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "ListPublicTripsReq",
+      "responseType": "ListPublicTripsRes"
+    },
+    "/org.couchers.api.public_trips.PublicTrips/ListPublicTripsByUser": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "ListPublicTripsByUserReq",
+      "responseType": "ListPublicTripsByUserRes"
+    },
+    "/org.couchers.api.references.References/ListPendingReferencesToWrite": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "google.protobuf.Empty",
+      "responseType": "ListPendingReferencesToWriteRes"
+    },
+    "/org.couchers.api.references.References/ListReferences": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "ListReferencesReq",
+      "responseType": "ListReferencesRes"
+    },
+    "/org.couchers.api.requests.Requests/GetHostRequest": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "GetHostRequestReq",
+      "responseType": "HostRequest"
+    },
+    "/org.couchers.api.requests.Requests/GetHostRequestMessages": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "GetHostRequestMessagesReq",
+      "responseType": "GetHostRequestMessagesRes"
+    },
+    "/org.couchers.api.requests.Requests/GetResponseRate": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "GetResponseRateReq",
+      "responseType": "GetResponseRateRes"
+    },
+    "/org.couchers.api.requests.Requests/ListHostRequests": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "ListHostRequestsReq",
+      "responseType": "ListHostRequestsRes"
+    },
+    "/org.couchers.api.requests.Requests/ListStays": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "ListStaysReq",
+      "responseType": "ListStaysRes"
+    },
+    "/org.couchers.api.search.Search/EventSearch": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "EventSearchReq",
+      "responseType": "EventSearchRes"
+    },
+    "/org.couchers.api.search.Search/UserSearchV2": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "UserSearchReq",
+      "responseType": "UserSearchV2Res"
+    },
+    "/org.couchers.blocking.Blocking/GetBlockedUsers": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "google.protobuf.Empty",
+      "responseType": "GetBlockedUsersRes"
+    },
+    "/org.couchers.notifications.Notifications/ListNotifications": {
+      "authLevel": "AUTH_LEVEL_SECURE",
+      "clientStreaming": false,
+      "serverStreaming": false,
+      "requestType": "ListNotificationsReq",
+      "responseType": "ListNotificationsRes"
+    }
+  }
+}

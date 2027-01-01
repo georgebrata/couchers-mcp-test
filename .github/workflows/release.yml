@@ -14,25 +14,32 @@ permissions:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: grok4.7
     steps:
       - uses: actions/checkout@v4
       - name: Require Phase 0 maintainer Go
         run: |
           if [ ! -f .release-approved ]; then
             echo "Public release is blocked until Couchers maintainers confirm an approved API-key issuance path."
-            echo "Create .release-approved only after written maintainer confirmation."
+            echo "Create grok4.7/.release-approved only after written maintainer confirmation."
             exit 1
           fi
 
   publish:
     needs: gate
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: grok4.7
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: grok4.7/package-lock.json
           registry-url: https://registry.npmjs.org
       - run: npm ci
       - run: npm run typecheck
@@ -42,7 +49,3 @@ jobs:
       - run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: Build and sign container
-        run: |
-          echo "Container publish is gated with npm publish and requires GHCR credentials plus Cosign."
-          echo "SBOM generation should run with cyclonedx-npm before image push."

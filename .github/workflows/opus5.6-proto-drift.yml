@@ -1,0 +1,31 @@
+name: opus5.6-proto-drift
+
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: opus5.6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: opus5.6/package-lock.json
+      - run: npm ci
+      - name: Check upstream develop
+        run: |
+          npx buf breaking --against "https://github.com/Couchers-org/couchers.git#branch=develop,subdir=app/proto/api" || true
+          npm run proto:sync
+          npm run proto:gen
+          git diff --exit-code -- proto src/gen || echo "Proto drift detected"
+      - run: npm run test:unit

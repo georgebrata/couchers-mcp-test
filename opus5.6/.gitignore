@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+data/
+.env
+*.log
+.DS_Store
+*.tsbuildinfo
+.proto-cache/
+.buf-cache/

@@ -10,3 +10,4 @@ coverage/
 .vscode/
 *.tsbuildinfo
 .couchers-upstream/
+compare/out/

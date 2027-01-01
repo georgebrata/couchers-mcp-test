@@ -1,0 +1,30 @@
+{
+  "reliabilityMax": 5,
+  "criteria": [
+    {
+      "id": "tests_exist",
+      "points": 1,
+      "description": "Automated tests are present"
+    },
+    {
+      "id": "tests_pass_or_coverage",
+      "points": 1,
+      "description": "Tests pass when executed, or recorded coverage is at least 80%"
+    },
+    {
+      "id": "static_quality",
+      "points": 1,
+      "description": "Typecheck, lint, or equivalent static checks are configured"
+    },
+    {
+      "id": "security_controls",
+      "points": 1,
+      "description": "Least-privilege and secret-handling controls are present"
+    },
+    {
+      "id": "operability",
+      "points": 1,
+      "description": "README, security notes, and CI or container packaging exist"
+    }
+  ]
+}

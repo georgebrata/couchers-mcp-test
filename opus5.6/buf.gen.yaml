@@ -1,0 +1,15 @@
+version: v2
+plugins:
+  - local: protoc-gen-ts_proto
+    out: .
+    opt:
+      - env=node
+      - outputServices=grpc-js
+      - esModuleInterop=true
+      - importSuffix=.js
+      - forceLong=string
+      - useOptionals=messages
+      - useDate=string
+      - oneof=unions-value
+      - stringEnums=true
+      - outputJsonMethods=false

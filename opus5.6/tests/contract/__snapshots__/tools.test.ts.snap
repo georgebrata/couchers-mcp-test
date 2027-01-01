@@ -1,0 +1,25 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`all tools > matches the reviewed tools/list snapshot and succeeds for every tool 1`] = `
+[
+  "couchers_ping",
+  "couchers_get_account_info",
+  "couchers_get_user",
+  "couchers_get_lite_users",
+  "couchers_list_friends",
+  "couchers_list_friend_requests",
+  "couchers_search_users",
+  "couchers_list_references",
+  "couchers_list_pending_references",
+  "couchers_list_host_requests",
+  "couchers_get_host_request",
+  "couchers_list_stays",
+  "couchers_get_response_rate",
+  "couchers_list_message_threads",
+  "couchers_list_notifications",
+  "couchers_search_events",
+  "couchers_get_event",
+  "couchers_list_public_trips",
+  "couchers_list_communities",
+]
+`;

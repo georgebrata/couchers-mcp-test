@@ -1,0 +1,27 @@
+name: integration
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Start Couchers local stack
+        run: |
+          git clone --depth 1 https://github.com/Couchers-org/couchers.git .couchers-upstream
+          docker compose -f .couchers-upstream/app/docker-compose.yml up -d --build
+      - name: Run opt-in integration tests
+        env:
+          COUCHERS_INTEGRATION: '1'
+          COUCHERS_GRPC_TARGET: 'localhost:1761'
+          COUCHERS_INSECURE_LOCALHOST: 'true'
+        run: npm run test:integration

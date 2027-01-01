@@ -1,0 +1,3 @@
+mcp.example.org {
+  reverse_proxy couchers-mcp:3737
+}
