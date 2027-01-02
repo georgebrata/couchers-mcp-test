@@ -1,0 +1,6 @@
+# Keeps the upstream development backend quiet during integration runs.
+services:
+  backend:
+    environment:
+      OPENTELEMETRY_ENDPOINT: ''
+      ACTIVENESS_PROBES_ENABLED: '0'

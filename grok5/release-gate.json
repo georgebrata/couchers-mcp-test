@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "maintainerApproval": {
+    "approved": false,
+    "approvedBy": null,
+    "approvedAt": null,
+    "evidenceUrl": null,
+    "keyIssuance": null
+  },
+  "clientIdentification": {
+    "agreed": false,
+    "userAgent": null,
+    "clientPlatformHeader": null
+  },
+  "rateLimits": {
+    "agreed": false,
+    "perToolPerMinute": null,
+    "aggregatePerMinute": null,
+    "concurrency": null
+  },
+  "allowedMethodsSha256": null,
+  "compatibility": {
+    "chatgpt": "pending",
+    "claude-web": "pending",
+    "claude-desktop": "pending",
+    "grok": "pending",
+    "deepseek-harness": "pending",
+    "kimi": "pending",
+    "cursor": "pending"
+  }
+}

@@ -1,0 +1,142 @@
+name: grok5 proto drift
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Upstream branch or commit to compare against
+        default: develop
+        required: true
+  # Enable the weekly schedule once the first release is out.
+  # schedule:
+  #   - cron: '41 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grok5-proto-drift
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: grok5
+
+jobs:
+  drift:
+    name: Compare with upstream
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: grok5/.nvmrc
+      - run: npm ci
+
+      - name: Sync upstream protos
+        id: sync
+        env:
+          REF: ${{ inputs.ref || 'develop' }}
+        run: |
+          cp -r proto/api "$RUNNER_TEMP/before"
+          echo "before=$(jq -r .commit proto/UPSTREAM_PIN.json)" >> "$GITHUB_OUTPUT"
+          npm run proto:sync -- --ref "$REF"
+          echo "after=$(jq -r .commit proto/UPSTREAM_PIN.json)" >> "$GITHUB_OUTPUT"
+          if git diff --quiet -- proto/api proto/isrg-roots.pem proto/LICENSE-upstream.md \
+            && [ -z "$(git status --porcelain -- proto/api)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No relevant upstream changes." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Detect breaking changes
+        id: breaking
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          if ./node_modules/.bin/buf breaking proto/api --against "$RUNNER_TEMP/before" \
+            > "$RUNNER_TEMP/breaking.txt" 2>&1; then
+            echo "breaking=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "breaking=true" >> "$GITHUB_OUTPUT"
+            cat "$RUNNER_TEMP/breaking.txt"
+          fi
+
+      - name: Regenerate
+        id: gen
+        if: steps.sync.outputs.changed == 'true'
+        continue-on-error: true
+        run: npm run proto:gen
+      - name: Typecheck
+        id: types
+        if: steps.gen.outcome == 'success'
+        continue-on-error: true
+        run: npm run typecheck
+      - name: Test
+        id: test
+        if: steps.gen.outcome == 'success'
+        continue-on-error: true
+        run: npm test
+
+      - name: Describe the change
+        id: describe
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          BEFORE: ${{ steps.sync.outputs.before }}
+          AFTER: ${{ steps.sync.outputs.after }}
+          BREAKING: ${{ steps.breaking.outputs.breaking }}
+          GEN: ${{ steps.gen.outcome }}
+          TYPES: ${{ steps.types.outcome }}
+          TEST: ${{ steps.test.outcome }}
+        run: |
+          labels=proto-drift
+          draft=false
+          if [ "$BREAKING" = true ] || [ "$GEN$TYPES$TEST" != successsuccesssuccess ]; then
+            labels=proto-drift,breaking
+            draft=true
+          fi
+          echo "labels=$labels" >> "$GITHUB_OUTPUT"
+          echo "draft=$draft" >> "$GITHUB_OUTPUT"
+          {
+            echo "Updates the vendored Couchers API definitions."
+            echo
+            echo "Upstream diff: https://github.com/Couchers-org/couchers/compare/$BEFORE...$AFTER"
+            echo
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| Breaking changes | $BREAKING |"
+            echo "| Code generation | $GEN |"
+            echo "| Typecheck | $TYPES |"
+            echo "| Tests | $TEST |"
+            if [ "$BREAKING" = true ]; then
+              echo
+              echo '```'
+              head -c 20000 "$RUNNER_TEMP/breaking.txt"
+              echo '```'
+            fi
+            echo
+            echo "Run the grok5 integration workflow on this branch before merging."
+          } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - if: steps.sync.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@ed93a59139395e0bda6bede05b747788823fdab4 # v8.1.7
+        with:
+          # A dedicated token lets CI run on the pull request.
+          token: ${{ secrets.PROTO_DRIFT_TOKEN || github.token }}
+          add-paths: |
+            grok5/proto
+            grok5/src/gen
+          branch: grok5/proto-drift
+          delete-branch: true
+          commit-message: 'grok5: sync Couchers protos to ${{ steps.sync.outputs.after }}'
+          title: 'grok5: sync Couchers API definitions'
+          body-path: ${{ runner.temp }}/body.md
+          labels: ${{ steps.describe.outputs.labels }}
+          draft: ${{ steps.describe.outputs.draft }}

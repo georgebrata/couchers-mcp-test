@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+.couchers-upstream/
+.auth-state/
+tests/compat/out/
+tests/integration/.seed.json
+.env
+.env.*
+!.env.example
+deploy/secrets/
+__pycache__/

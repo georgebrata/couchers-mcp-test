@@ -1,0 +1,3 @@
+# Keep LF everywhere: proto hashes and snapshots depend on exact bytes.
+* text=auto eol=lf
+proto/api/** -text

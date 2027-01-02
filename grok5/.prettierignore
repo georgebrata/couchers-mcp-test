@@ -1,0 +1,13 @@
+dist
+coverage
+node_modules
+src/gen
+proto/api
+package-lock.json
+docs/tools.md
+.couchers-upstream
+tests/contract/__snapshots__
+tests/compat/out
+tests/integration/.seed.json
+proto/LICENSE-upstream.md
+.auth-state

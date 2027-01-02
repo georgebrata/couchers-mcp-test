@@ -1,0 +1,13 @@
+*
+!package.json
+!package-lock.json
+!.npmrc
+!tsconfig.json
+!tsconfig.build.json
+!scripts/clean.mjs
+!src/
+!LICENSE
+!README.md
+!SECURITY.md
+!proto/allowed-methods-v1.json
+!proto/LICENSE-upstream.md

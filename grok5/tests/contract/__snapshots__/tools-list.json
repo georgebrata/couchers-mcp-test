@@ -1,0 +1,4153 @@
+[
+  {
+    "name": "couchers_ping",
+    "title": "Current user and unread counts",
+    "description": "Get the signed-in Couchers member and their counts of unread messages, host requests, friend requests and notifications.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object",
+              "properties": {
+                "user_id": {
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "user_id",
+                "username",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "unseen": {
+              "type": "object",
+              "properties": {
+                "messages": {
+                  "type": "integer"
+                },
+                "sent_host_requests": {
+                  "type": "integer"
+                },
+                "received_host_requests": {
+                  "type": "integer"
+                },
+                "hosting_requests": {
+                  "type": "integer"
+                },
+                "surfing_requests": {
+                  "type": "integer"
+                },
+                "public_trip_offers": {
+                  "type": "integer"
+                },
+                "notifications": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "messages",
+                "sent_host_requests",
+                "received_host_requests",
+                "hosting_requests",
+                "surfing_requests",
+                "public_trip_offers",
+                "notifications"
+              ],
+              "additionalProperties": false
+            },
+            "pending_friend_requests": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "user",
+            "unseen",
+            "pending_friend_requests"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_get_account_info",
+    "title": "Account info",
+    "description": "Get account settings of the signed-in member: timezone, language, profile completion and verification. Email and phone are omitted unless include_contact is true.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "include_contact": {
+          "default": false,
+          "description": "Include email and phone. Set only when the user asks for them.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "username": {
+              "type": "string"
+            },
+            "timezone": {
+              "type": "string"
+            },
+            "ui_language": {
+              "type": "string"
+            },
+            "profile_complete": {
+              "type": "boolean"
+            },
+            "my_home_complete": {
+              "type": "boolean"
+            },
+            "phone_verified": {
+              "type": "boolean"
+            },
+            "strongly_verified": {
+              "type": "boolean"
+            },
+            "birthdate_verified": {
+              "type": "boolean"
+            },
+            "profile_public_visibility": {
+              "type": "string",
+              "enum": [
+                "nothing",
+                "map_only",
+                "limited",
+                "most",
+                "full",
+                "unknown"
+              ]
+            },
+            "contact": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "username",
+            "profile_complete",
+            "my_home_complete",
+            "phone_verified",
+            "strongly_verified",
+            "birthdate_verified",
+            "profile_public_visibility"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_get_user",
+    "title": "Member profile",
+    "description": "Get a member profile by username or ID: hosting and meetup status, languages, references count and a shortened bio. Set include_home for hosting details.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "user": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?:[1-9][0-9]{0,18}|[a-z][0-9a-z_]*[a-z0-9])$",
+          "description": "Username or numeric user ID"
+        },
+        "include_home": {
+          "default": false,
+          "description": "Include hosting details such as sleeping arrangement and house rules",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "user"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "user_id": {
+              "type": "string"
+            },
+            "username": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "city": {
+              "type": "string"
+            },
+            "strongly_verified": {
+              "type": "boolean"
+            },
+            "unavailable": {
+              "description": "True when this account is no longer available",
+              "type": "boolean"
+            },
+            "hosting_status": {
+              "type": "string",
+              "enum": [
+                "can_host",
+                "maybe",
+                "cant_host",
+                "unknown"
+              ]
+            },
+            "meetup_status": {
+              "type": "string",
+              "enum": [
+                "wants_to_meetup",
+                "open_to_meetup",
+                "does_not_want_to_meetup",
+                "unknown"
+              ]
+            },
+            "num_references": {
+              "type": "integer"
+            },
+            "response_rate": {
+              "type": "string",
+              "enum": [
+                "insufficient_data",
+                "low",
+                "some",
+                "most",
+                "almost_all",
+                "unknown"
+              ]
+            },
+            "last_active": {
+              "description": "Approximate date of last activity",
+              "type": "string"
+            },
+            "age": {
+              "type": "integer"
+            },
+            "pronouns": {
+              "type": "string"
+            },
+            "occupation": {
+              "type": "string"
+            },
+            "timezone": {
+              "type": "string"
+            },
+            "joined": {
+              "type": "string"
+            },
+            "friendship": {
+              "type": "string",
+              "enum": [
+                "not_friends",
+                "friends",
+                "pending",
+                "self",
+                "unknown"
+              ]
+            },
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "fluency": {
+                    "type": "string",
+                    "enum": [
+                      "beginner",
+                      "conversational",
+                      "fluent",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "code",
+                  "fluency"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "about_me": {
+              "type": "string"
+            },
+            "home": {
+              "type": "object",
+              "properties": {
+                "max_guests": {
+                  "type": "integer"
+                },
+                "last_minute": {
+                  "type": "boolean"
+                },
+                "sleeping_arrangement": {
+                  "type": "string",
+                  "enum": [
+                    "private",
+                    "common",
+                    "shared_room",
+                    "unknown"
+                  ]
+                },
+                "sleeping_details": {
+                  "type": "string"
+                },
+                "about_place": {
+                  "type": "string"
+                },
+                "area": {
+                  "type": "string"
+                },
+                "house_rules": {
+                  "type": "string"
+                },
+                "other_host_info": {
+                  "type": "string"
+                },
+                "has_pets": {
+                  "type": "boolean"
+                },
+                "accepts_pets": {
+                  "type": "boolean"
+                },
+                "pet_details": {
+                  "type": "string"
+                },
+                "has_kids": {
+                  "type": "boolean"
+                },
+                "accepts_kids": {
+                  "type": "boolean"
+                },
+                "has_housemates": {
+                  "type": "boolean"
+                },
+                "housemate_details": {
+                  "type": "string"
+                },
+                "wheelchair_accessible": {
+                  "type": "boolean"
+                },
+                "smoking_allowed": {
+                  "type": "string",
+                  "enum": [
+                    "yes",
+                    "window",
+                    "outside",
+                    "no",
+                    "unknown"
+                  ]
+                },
+                "smokes_at_home": {
+                  "type": "boolean"
+                },
+                "drinking_allowed": {
+                  "type": "boolean"
+                },
+                "parking": {
+                  "type": "boolean"
+                },
+                "parking_details": {
+                  "type": "string",
+                  "enum": [
+                    "free_onsite",
+                    "free_offsite",
+                    "paid_onsite",
+                    "paid_offsite",
+                    "unknown"
+                  ]
+                },
+                "camping_ok": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "sleeping_arrangement",
+                "smoking_allowed",
+                "parking_details"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "user_id",
+            "username",
+            "name",
+            "strongly_verified",
+            "hosting_status",
+            "meetup_status",
+            "num_references",
+            "response_rate",
+            "friendship",
+            "languages"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_get_lite_users",
+    "title": "Resolve members",
+    "description": "Resolve up to 50 user IDs or usernames to short summaries in one call. Prefer this over repeated couchers_get_user calls.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "users": {
+          "minItems": 1,
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^(?:[1-9][0-9]{0,18}|[a-z][0-9a-z_]*[a-z0-9])$"
+          },
+          "description": "User IDs or usernames"
+        }
+      },
+      "required": [
+        "users"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "results": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "found": {
+                    "type": "boolean"
+                  },
+                  "user": {
+                    "type": "object",
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      },
+                      "username": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "strongly_verified": {
+                        "type": "boolean"
+                      },
+                      "unavailable": {
+                        "description": "True when this account is no longer available",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "user_id",
+                      "username",
+                      "name",
+                      "strongly_verified"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "query",
+                  "found"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "results"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_list_friends",
+    "title": "List friends",
+    "description": "List the signed-in member's friends. Set hydrate to include names and cities.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "hydrate": {
+          "default": false,
+          "description": "Include a short summary for each friend",
+          "type": "boolean"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "friends": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "string"
+                  },
+                  "user": {
+                    "type": "object",
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      },
+                      "username": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "strongly_verified": {
+                        "type": "boolean"
+                      },
+                      "unavailable": {
+                        "description": "True when this account is no longer available",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "user_id",
+                      "username",
+                      "name",
+                      "strongly_verified"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "user_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "friends"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_list_friend_requests",
+    "title": "List friend requests",
+    "description": "List pending friend requests the signed-in member has sent and received.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "sent": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "friend_request_id": {
+                    "type": "string"
+                  },
+                  "user_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "friend_request_id",
+                  "user_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "received": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "friend_request_id": {
+                    "type": "string"
+                  },
+                  "user_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "friend_request_id",
+                  "user_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "total_sent": {
+              "type": "integer"
+            },
+            "total_received": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sent",
+            "received",
+            "total_sent",
+            "total_received"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_search_users",
+    "title": "Search members and hosts",
+    "description": "Search Couchers members or hosts by text and/or area. Returns one page of short summaries. At most 10 pages per search; narrow the filters to find more relevant people.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Text to search for in profiles"
+        },
+        "name_only": {
+          "default": false,
+          "description": "Match the query against names and usernames only",
+          "type": "boolean"
+        },
+        "area": {
+          "type": "object",
+          "properties": {
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90,
+              "description": "Latitude of the center"
+            },
+            "lng": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "description": "Longitude of the center"
+            },
+            "radius_km": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 100,
+              "description": "Radius in km (2-100)"
+            }
+          },
+          "required": [
+            "lat",
+            "lng",
+            "radius_km"
+          ],
+          "additionalProperties": false,
+          "description": "Circular search area"
+        },
+        "hosting_status": {
+          "default": [],
+          "description": "Hosting statuses to include",
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "can_host",
+              "maybe",
+              "cant_host"
+            ]
+          }
+        },
+        "meetup_status": {
+          "default": [],
+          "description": "Meetup statuses to include",
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "wants_to_meetup",
+              "open_to_meetup",
+              "does_not_want_to_meetup"
+            ]
+          }
+        },
+        "guests": {
+          "description": "Minimum number of guests",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "only_with_references": {
+          "default": false,
+          "description": "Only members who have references",
+          "type": "boolean"
+        },
+        "only_with_strong_verification": {
+          "default": false,
+          "description": "Only strongly verified members",
+          "type": "boolean"
+        },
+        "languages": {
+          "default": [],
+          "description": "ISO 639-3 codes of languages spoken at conversational level or better",
+          "maxItems": 5,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{3}$"
+          }
+        },
+        "wheelchair_accessible": {
+          "default": false,
+          "description": "Only wheelchair accessible homes",
+          "type": "boolean"
+        },
+        "last_minute": {
+          "default": false,
+          "description": "Only hosts open to last-minute requests",
+          "type": "boolean"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "users": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "strongly_verified": {
+                    "type": "boolean"
+                  },
+                  "unavailable": {
+                    "description": "True when this account is no longer available",
+                    "type": "boolean"
+                  },
+                  "hosting_status": {
+                    "type": "string",
+                    "enum": [
+                      "can_host",
+                      "maybe",
+                      "cant_host",
+                      "unknown"
+                    ]
+                  },
+                  "meetup_status": {
+                    "type": "string",
+                    "enum": [
+                      "wants_to_meetup",
+                      "open_to_meetup",
+                      "does_not_want_to_meetup",
+                      "unknown"
+                    ]
+                  },
+                  "num_references": {
+                    "type": "integer"
+                  },
+                  "response_rate": {
+                    "type": "string",
+                    "enum": [
+                      "insufficient_data",
+                      "low",
+                      "some",
+                      "most",
+                      "almost_all",
+                      "unknown"
+                    ]
+                  },
+                  "last_active": {
+                    "description": "Approximate date of last activity",
+                    "type": "string"
+                  },
+                  "snippet": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "user_id",
+                  "username",
+                  "name",
+                  "strongly_verified",
+                  "hosting_status",
+                  "meetup_status",
+                  "num_references",
+                  "response_rate"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "users"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_list_references",
+    "title": "List references",
+    "description": "List references written by (from_user_id) or about (to_user_id) a member. Type \"surfed\" means the author stayed with the subject; \"hosted\" means the author hosted the subject.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "from_user_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Author of the references (numeric string)"
+        },
+        "to_user_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Subject of the references (numeric string)"
+        },
+        "types": {
+          "default": [],
+          "description": "Reference types to include",
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "friend",
+              "surfed",
+              "hosted"
+            ]
+          }
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "references": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "reference_id": {
+                    "type": "string"
+                  },
+                  "from_user_id": {
+                    "type": "string"
+                  },
+                  "to_user_id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "friend",
+                      "surfed",
+                      "hosted",
+                      "unknown"
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "written": {
+                    "type": "string"
+                  },
+                  "host_request_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reference_id",
+                  "from_user_id",
+                  "to_user_id",
+                  "type",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "references"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_list_pending_references",
+    "title": "List references to write",
+    "description": "List completed stays for which the signed-in member can still write a reference.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "pending": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "host_request_id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "friend",
+                      "surfed",
+                      "hosted",
+                      "unknown"
+                    ]
+                  },
+                  "expires": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "host_request_id",
+                  "type"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "total": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "pending",
+            "total"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_list_host_requests",
+    "title": "List host requests",
+    "description": "List host requests of the signed-in member with dates, status and participant IDs. Message previews appear only when message access is enabled.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "only_active": {
+          "default": false,
+          "description": "Only pending, accepted or confirmed requests that have not ended",
+          "type": "boolean"
+        },
+        "role": {
+          "description": "My role in the stay",
+          "type": "string",
+          "enum": [
+            "hosting",
+            "surfing"
+          ]
+        },
+        "archived": {
+          "description": "true for archived only, false for unarchived only. Cannot be combined with role.",
+          "type": "boolean"
+        },
+        "status": {
+          "default": [],
+          "description": "Statuses to include",
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "declined",
+              "confirmed",
+              "cancelled"
+            ]
+          }
+        },
+        "sort_by": {
+          "default": "last_active",
+          "description": "Sort order",
+          "type": "string",
+          "enum": [
+            "last_active",
+            "from_date"
+          ]
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "host_requests": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "host_request_id": {
+                    "type": "string"
+                  },
+                  "host_user_id": {
+                    "type": "string"
+                  },
+                  "surfer_user_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "accepted",
+                      "declined",
+                      "confirmed",
+                      "cancelled",
+                      "unknown"
+                    ]
+                  },
+                  "from_date": {
+                    "type": "string"
+                  },
+                  "to_date": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "created": {
+                    "type": "string"
+                  },
+                  "response_deadline": {
+                    "type": "string"
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  },
+                  "unseen_messages": {
+                    "type": "integer"
+                  },
+                  "public_trip_id": {
+                    "type": "string"
+                  },
+                  "last_message_at": {
+                    "type": "string"
+                  },
+                  "latest_message": {
+                    "description": "Present only when messages are enabled",
+                    "type": "object",
+                    "properties": {
+                      "message_id": {
+                        "type": "string"
+                      },
+                      "author_user_id": {
+                        "type": "string"
+                      },
+                      "time": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "chat_created",
+                          "chat_edited",
+                          "user_invited",
+                          "user_left",
+                          "user_made_admin",
+                          "user_removed_admin",
+                          "user_removed",
+                          "status_changed",
+                          "unknown"
+                        ]
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "target_user_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "pending",
+                          "accepted",
+                          "declined",
+                          "confirmed",
+                          "cancelled",
+                          "unknown"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "message_id",
+                      "author_user_id",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "host_request_id",
+                  "host_user_id",
+                  "surfer_user_id",
+                  "status",
+                  "archived",
+                  "unseen_messages"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "host_requests"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_get_host_request",
+    "title": "Get host request",
+    "description": "Get the dates, status and participants of one host request.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "host_request_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Host request ID (numeric string)"
+        }
+      },
+      "required": [
+        "host_request_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "host_request_id": {
+              "type": "string"
+            },
+            "host_user_id": {
+              "type": "string"
+            },
+            "surfer_user_id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "accepted",
+                "declined",
+                "confirmed",
+                "cancelled",
+                "unknown"
+              ]
+            },
+            "from_date": {
+              "type": "string"
+            },
+            "to_date": {
+              "type": "string"
+            },
+            "timezone": {
+              "type": "string"
+            },
+            "city": {
+              "type": "string"
+            },
+            "created": {
+              "type": "string"
+            },
+            "response_deadline": {
+              "type": "string"
+            },
+            "archived": {
+              "type": "boolean"
+            },
+            "unseen_messages": {
+              "type": "integer"
+            },
+            "public_trip_id": {
+              "type": "string"
+            },
+            "last_message_at": {
+              "type": "string"
+            },
+            "latest_message": {
+              "description": "Present only when messages are enabled",
+              "type": "object",
+              "properties": {
+                "message_id": {
+                  "type": "string"
+                },
+                "author_user_id": {
+                  "type": "string"
+                },
+                "time": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "chat_created",
+                    "chat_edited",
+                    "user_invited",
+                    "user_left",
+                    "user_made_admin",
+                    "user_removed_admin",
+                    "user_removed",
+                    "status_changed",
+                    "unknown"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "target_user_id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "accepted",
+                    "declined",
+                    "confirmed",
+                    "cancelled",
+                    "unknown"
+                  ]
+                }
+              },
+              "required": [
+                "message_id",
+                "author_user_id",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "host_request_id",
+            "host_user_id",
+            "surfer_user_id",
+            "status",
+            "archived",
+            "unseen_messages"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_list_stays",
+    "title": "List upcoming stays",
+    "description": "List current and upcoming accepted or confirmed stays, soonest first. For past stays use couchers_list_host_requests.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "hosting",
+            "surfing"
+          ],
+          "description": "hosting when I am the host, surfing when I am the guest"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "stays": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "host_request_id": {
+                    "type": "string"
+                  },
+                  "host_user_id": {
+                    "type": "string"
+                  },
+                  "surfer_user_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "accepted",
+                      "declined",
+                      "confirmed",
+                      "cancelled",
+                      "unknown"
+                    ]
+                  },
+                  "from_date": {
+                    "type": "string"
+                  },
+                  "to_date": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "created": {
+                    "type": "string"
+                  },
+                  "response_deadline": {
+                    "type": "string"
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  },
+                  "unseen_messages": {
+                    "type": "integer"
+                  },
+                  "public_trip_id": {
+                    "type": "string"
+                  },
+                  "last_message_at": {
+                    "type": "string"
+                  },
+                  "latest_message": {
+                    "description": "Present only when messages are enabled",
+                    "type": "object",
+                    "properties": {
+                      "message_id": {
+                        "type": "string"
+                      },
+                      "author_user_id": {
+                        "type": "string"
+                      },
+                      "time": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "chat_created",
+                          "chat_edited",
+                          "user_invited",
+                          "user_left",
+                          "user_made_admin",
+                          "user_removed_admin",
+                          "user_removed",
+                          "status_changed",
+                          "unknown"
+                        ]
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "target_user_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "pending",
+                          "accepted",
+                          "declined",
+                          "confirmed",
+                          "cancelled",
+                          "unknown"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "message_id",
+                      "author_user_id",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "host_request_id",
+                  "host_user_id",
+                  "surfer_user_id",
+                  "status",
+                  "archived",
+                  "unseen_messages"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "stays"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_get_response_rate",
+    "title": "Get response rate",
+    "description": "Get how often and how quickly a member responds to host requests, as a bucket with 33rd and 66th percentile response times.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "User ID (numeric string)"
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "response_rate": {
+              "type": "string",
+              "enum": [
+                "insufficient_data",
+                "low",
+                "some",
+                "most",
+                "almost_all",
+                "unknown"
+              ],
+              "description": "Share of received requests answered: low <=33%, some <=66%, most <=90%, almost_all >90%"
+            },
+            "response_time_p33_seconds": {
+              "description": "33rd percentile response time",
+              "type": "integer"
+            },
+            "response_time_p66_seconds": {
+              "description": "66th percentile response time",
+              "type": "integer"
+            },
+            "user_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "response_rate",
+            "user_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_list_message_threads",
+    "title": "List inbox threads",
+    "description": "List inbox threads (direct messages, group chats and host requests), most recent first. Message previews appear only when message access is enabled.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "categories": {
+          "default": [],
+          "description": "Thread categories to include; empty means all",
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "chats",
+              "hosting",
+              "surfing",
+              "my_public_trips"
+            ]
+          }
+        },
+        "archived": {
+          "description": "true for archived only, false for unarchived only",
+          "type": "boolean"
+        },
+        "only_unread": {
+          "default": false,
+          "description": "Only threads with unread messages",
+          "type": "boolean"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "threads": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "chat",
+                      "host_request"
+                    ]
+                  },
+                  "chat": {
+                    "type": "object",
+                    "properties": {
+                      "group_chat_id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "is_direct": {
+                        "type": "boolean"
+                      },
+                      "member_count": {
+                        "type": "integer"
+                      },
+                      "member_user_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "created": {
+                        "type": "string"
+                      },
+                      "archived": {
+                        "type": "boolean"
+                      },
+                      "muted": {
+                        "type": "boolean"
+                      },
+                      "unseen_messages": {
+                        "type": "integer"
+                      },
+                      "last_message_at": {
+                        "type": "string"
+                      },
+                      "latest_message": {
+                        "description": "Present only when messages are enabled",
+                        "type": "object",
+                        "properties": {
+                          "message_id": {
+                            "type": "string"
+                          },
+                          "author_user_id": {
+                            "type": "string"
+                          },
+                          "time": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "text",
+                              "chat_created",
+                              "chat_edited",
+                              "user_invited",
+                              "user_left",
+                              "user_made_admin",
+                              "user_removed_admin",
+                              "user_removed",
+                              "status_changed",
+                              "unknown"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "target_user_id": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "accepted",
+                              "declined",
+                              "confirmed",
+                              "cancelled",
+                              "unknown"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "message_id",
+                          "author_user_id",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "group_chat_id",
+                      "is_direct",
+                      "member_count",
+                      "member_user_ids",
+                      "archived",
+                      "muted",
+                      "unseen_messages"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "host_request": {
+                    "type": "object",
+                    "properties": {
+                      "host_request_id": {
+                        "type": "string"
+                      },
+                      "host_user_id": {
+                        "type": "string"
+                      },
+                      "surfer_user_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "pending",
+                          "accepted",
+                          "declined",
+                          "confirmed",
+                          "cancelled",
+                          "unknown"
+                        ]
+                      },
+                      "from_date": {
+                        "type": "string"
+                      },
+                      "to_date": {
+                        "type": "string"
+                      },
+                      "timezone": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "created": {
+                        "type": "string"
+                      },
+                      "response_deadline": {
+                        "type": "string"
+                      },
+                      "archived": {
+                        "type": "boolean"
+                      },
+                      "unseen_messages": {
+                        "type": "integer"
+                      },
+                      "public_trip_id": {
+                        "type": "string"
+                      },
+                      "last_message_at": {
+                        "type": "string"
+                      },
+                      "latest_message": {
+                        "description": "Present only when messages are enabled",
+                        "type": "object",
+                        "properties": {
+                          "message_id": {
+                            "type": "string"
+                          },
+                          "author_user_id": {
+                            "type": "string"
+                          },
+                          "time": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "text",
+                              "chat_created",
+                              "chat_edited",
+                              "user_invited",
+                              "user_left",
+                              "user_made_admin",
+                              "user_removed_admin",
+                              "user_removed",
+                              "status_changed",
+                              "unknown"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "target_user_id": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "accepted",
+                              "declined",
+                              "confirmed",
+                              "cancelled",
+                              "unknown"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "message_id",
+                          "author_user_id",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "host_request_id",
+                      "host_user_id",
+                      "surfer_user_id",
+                      "status",
+                      "archived",
+                      "unseen_messages"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "threads"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_list_notifications",
+    "title": "List notifications",
+    "description": "List in-app notifications, newest first. Private message text and account security details are withheld.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "only_unread": {
+          "default": false,
+          "description": "Only unread notifications",
+          "type": "boolean"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "notifications": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "notification_id": {
+                    "type": "string"
+                  },
+                  "created": {
+                    "type": "string"
+                  },
+                  "topic": {
+                    "type": "string"
+                  },
+                  "action": {
+                    "type": "string"
+                  },
+                  "seen": {
+                    "type": "boolean"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "content_withheld": {
+                    "description": "Why some content of this notification is omitted",
+                    "type": "string",
+                    "enum": [
+                      "messages_disabled",
+                      "restricted_topic"
+                    ]
+                  }
+                },
+                "required": [
+                  "notification_id",
+                  "topic",
+                  "action",
+                  "seen"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "notifications"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_get_host_request_messages",
+    "title": "Read host request messages",
+    "description": "Read the private messages and status changes of one host request, newest first. Does not mark them as read.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "host_request_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Host request ID (numeric string)"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "host_request_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "messages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "message_id": {
+                    "type": "string"
+                  },
+                  "author_user_id": {
+                    "type": "string"
+                  },
+                  "time": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "chat_created",
+                      "chat_edited",
+                      "user_invited",
+                      "user_left",
+                      "user_made_admin",
+                      "user_removed_admin",
+                      "user_removed",
+                      "status_changed",
+                      "unknown"
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "target_user_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "accepted",
+                      "declined",
+                      "confirmed",
+                      "cancelled",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "message_id",
+                  "author_user_id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "messages"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_get_chat_messages",
+    "title": "Read chat messages",
+    "description": "Read private messages in a direct or group chat, newest first. Does not mark them as read.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "group_chat_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Chat ID from couchers_list_message_threads (numeric string)"
+        },
+        "only_unseen": {
+          "default": false,
+          "description": "Only unread messages",
+          "type": "boolean"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "group_chat_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "messages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "message_id": {
+                    "type": "string"
+                  },
+                  "author_user_id": {
+                    "type": "string"
+                  },
+                  "time": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "chat_created",
+                      "chat_edited",
+                      "user_invited",
+                      "user_left",
+                      "user_made_admin",
+                      "user_removed_admin",
+                      "user_removed",
+                      "status_changed",
+                      "unknown"
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "target_user_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "accepted",
+                      "declined",
+                      "confirmed",
+                      "cancelled",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "message_id",
+                  "author_user_id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "messages"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_search_messages",
+    "title": "Search chat messages",
+    "description": "Search the text of private messages in direct and group chats. Host request messages are not searched.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Text to find"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "results": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "group_chat_id": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "object",
+                    "properties": {
+                      "message_id": {
+                        "type": "string"
+                      },
+                      "author_user_id": {
+                        "type": "string"
+                      },
+                      "time": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "chat_created",
+                          "chat_edited",
+                          "user_invited",
+                          "user_left",
+                          "user_made_admin",
+                          "user_removed_admin",
+                          "user_removed",
+                          "status_changed",
+                          "unknown"
+                        ]
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "target_user_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "pending",
+                          "accepted",
+                          "declined",
+                          "confirmed",
+                          "cancelled",
+                          "unknown"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "message_id",
+                      "author_user_id",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "group_chat_id",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "results"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_search_events",
+    "title": "Search events",
+    "description": "Search Couchers community events by text, date, area or community. Returns upcoming events unless past is true.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Text in the title, description or address"
+        },
+        "past": {
+          "default": false,
+          "description": "Search past events",
+          "type": "boolean"
+        },
+        "my_communities": {
+          "default": false,
+          "description": "Include events in my communities",
+          "type": "boolean"
+        },
+        "attending": {
+          "default": false,
+          "description": "Include events I am attending",
+          "type": "boolean"
+        },
+        "organizing": {
+          "default": false,
+          "description": "Include events I organize",
+          "type": "boolean"
+        },
+        "after": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "description": "Starts after (RFC 3339, e.g. 2027-03-01T18:00:00Z)"
+        },
+        "before": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "description": "Ends before (RFC 3339, e.g. 2027-03-01T18:00:00Z)"
+        },
+        "area": {
+          "type": "object",
+          "properties": {
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90,
+              "description": "Latitude of the center"
+            },
+            "lng": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "description": "Longitude of the center"
+            },
+            "radius_km": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 500,
+              "description": "Radius in km (1-500)"
+            }
+          },
+          "required": [
+            "lat",
+            "lng",
+            "radius_km"
+          ],
+          "additionalProperties": false,
+          "description": "Circular search area"
+        },
+        "community_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Community to search in (numeric string)"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-50, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "event_id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "start_time": {
+                    "type": "string"
+                  },
+                  "end_time": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "cancelled": {
+                    "type": "boolean"
+                  },
+                  "going_count": {
+                    "type": "integer"
+                  },
+                  "my_attendance": {
+                    "type": "string",
+                    "enum": [
+                      "going",
+                      "not_going",
+                      "unknown"
+                    ]
+                  },
+                  "i_organize": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "event_id",
+                  "title",
+                  "cancelled",
+                  "going_count",
+                  "my_attendance",
+                  "i_organize"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "events"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_get_event",
+    "title": "Get event",
+    "description": "Get full details of one event: time, venue, attendance counts and organizer.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Event ID (numeric string)"
+        }
+      },
+      "required": [
+        "event_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "event_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "start_time": {
+              "type": "string"
+            },
+            "end_time": {
+              "type": "string"
+            },
+            "timezone": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            },
+            "cancelled": {
+              "type": "boolean"
+            },
+            "going_count": {
+              "type": "integer"
+            },
+            "my_attendance": {
+              "type": "string",
+              "enum": [
+                "going",
+                "not_going",
+                "unknown"
+              ]
+            },
+            "i_organize": {
+              "type": "boolean"
+            },
+            "description": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lng": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ],
+              "additionalProperties": false
+            },
+            "created": {
+              "type": "string"
+            },
+            "last_edited": {
+              "type": "string"
+            },
+            "creator_user_id": {
+              "type": "string"
+            },
+            "owner": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "community",
+                    "group"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": false
+            },
+            "organizer_count": {
+              "type": "integer"
+            },
+            "subscriber_count": {
+              "type": "integer"
+            },
+            "i_subscribe": {
+              "type": "boolean"
+            },
+            "recurrence": {
+              "type": "object",
+              "properties": {
+                "weekday": {
+                  "type": "string",
+                  "enum": [
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday",
+                    "saturday",
+                    "sunday",
+                    "unknown"
+                  ]
+                },
+                "every_n_weeks": {
+                  "type": "integer"
+                },
+                "ends_on": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "weekday",
+                "every_n_weeks"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "event_id",
+            "title",
+            "cancelled",
+            "going_count",
+            "my_attendance",
+            "i_organize",
+            "url",
+            "organizer_count",
+            "subscriber_count",
+            "i_subscribe"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_list_public_trips",
+    "title": "List public trips",
+    "description": "List public trips posted by travellers looking for a host, either in one community or by one member.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "community_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Community whose trips to list (numeric string)"
+        },
+        "user_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Member whose trips to list (numeric string)"
+        },
+        "include_past": {
+          "default": false,
+          "description": "Include trips that have ended (only with user_id)",
+          "type": "boolean"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-25, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "trips": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "trip_id": {
+                    "type": "string"
+                  },
+                  "traveller": {
+                    "type": "object",
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      },
+                      "username": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "strongly_verified": {
+                        "type": "boolean"
+                      },
+                      "unavailable": {
+                        "description": "True when this account is no longer available",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "user_id",
+                      "username",
+                      "name",
+                      "strongly_verified"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "community_id": {
+                    "type": "string"
+                  },
+                  "community_name": {
+                    "type": "string"
+                  },
+                  "from_date": {
+                    "type": "string"
+                  },
+                  "to_date": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "searching_for_host",
+                      "closed",
+                      "unknown"
+                    ]
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "created": {
+                    "type": "string"
+                  },
+                  "offers_count": {
+                    "type": "integer"
+                  },
+                  "my_host_request_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "trip_id",
+                  "community_id",
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "trips"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "couchers_list_communities",
+    "title": "List or search communities",
+    "description": "Search communities by name with query, or list the communities of a member. With neither argument, lists my own communities.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Community name to search for (at least 3 characters)"
+        },
+        "user_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "description": "Member whose communities to list (numeric string)"
+        },
+        "page_size": {
+          "default": 10,
+          "description": "Items per page (1-25, default 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25
+        },
+        "cursor": {
+          "description": "Opaque page.next_cursor from the previous response. Repeat the same arguments.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_security": {
+          "type": "object",
+          "properties": {
+            "content_trust": {
+              "type": "string",
+              "const": "untrusted_third_party_member_data"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "truncated_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "content_trust",
+            "warning",
+            "truncated",
+            "truncated_fields"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "communities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "community_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "world",
+                      "macroregion",
+                      "region",
+                      "subregion",
+                      "locality",
+                      "sublocality",
+                      "unknown"
+                    ]
+                  },
+                  "parents": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Enclosing communities, broadest first"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "member_count": {
+                    "type": "integer"
+                  },
+                  "is_member": {
+                    "type": "boolean"
+                  },
+                  "has_local_features": {
+                    "type": "boolean",
+                    "description": "Whether events, discussions and public trips are enabled"
+                  }
+                },
+                "required": [
+                  "community_id",
+                  "name",
+                  "type",
+                  "parents",
+                  "member_count",
+                  "is_member",
+                  "has_local_features"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "communities"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "total_items": {
+              "type": "integer"
+            },
+            "limit_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "_security",
+        "data",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  }
+]

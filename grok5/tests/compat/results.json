@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "clients": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT (chatgpt.com)",
+      "modes": ["https-oauth"],
+      "testedBy": null,
+      "testedAt": null,
+      "clientVersion": null,
+      "connectorVersion": null,
+      "checks": {
+        "discovery": "pending",
+        "oauth-sign-in": "pending",
+        "tools-list-scoped": "pending",
+        "ping": "pending",
+        "search": "pending"
+      },
+      "notes": ""
+    },
+    {
+      "id": "claude-web",
+      "name": "claude.ai and Claude Mobile",
+      "modes": ["https-oauth"],
+      "testedBy": null,
+      "testedAt": null,
+      "clientVersion": null,
+      "connectorVersion": null,
+      "checks": {
+        "cloud-connect": "pending",
+        "oauth-sign-in": "pending",
+        "tools-list": "pending",
+        "read-call": "pending",
+        "error-mapping": "pending"
+      },
+      "notes": ""
+    },
+    {
+      "id": "claude-desktop",
+      "name": "Claude Desktop",
+      "modes": ["stdio", "https-oauth"],
+      "testedBy": null,
+      "testedAt": null,
+      "clientVersion": null,
+      "connectorVersion": null,
+      "checks": {
+        "clean-startup": "pending",
+        "keychain": "pending",
+        "scope-probe": "pending",
+        "read-call": "pending",
+        "oauth-sign-in": "pending"
+      },
+      "notes": ""
+    },
+    {
+      "id": "grok",
+      "name": "Grok (grok.com and Grok CLI)",
+      "modes": ["https-oauth", "stdio"],
+      "testedBy": null,
+      "testedAt": null,
+      "clientVersion": null,
+      "connectorVersion": null,
+      "checks": {
+        "connector-registration": "pending",
+        "read-call": "pending",
+        "cli-doctor": "pending",
+        "cli-http": "pending"
+      },
+      "notes": ""
+    },
+    {
+      "id": "deepseek-harness",
+      "name": "DeepSeek Harness",
+      "modes": ["https-bearer"],
+      "testedBy": null,
+      "testedAt": null,
+      "clientVersion": null,
+      "connectorVersion": null,
+      "checks": {
+        "tools-list": "pending",
+        "read-call": "pending",
+        "bridge-documented": "pending"
+      },
+      "notes": ""
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi Code CLI and Kimi Hosted Agents",
+      "modes": ["stdio", "https-oauth", "hosted-agent"],
+      "testedBy": null,
+      "testedAt": null,
+      "clientVersion": null,
+      "connectorVersion": null,
+      "checks": {
+        "cli-connect": "pending",
+        "oauth-sign-in": "pending",
+        "hosted-toolset": "pending"
+      },
+      "notes": ""
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "modes": ["stdio", "https-oauth"],
+      "testedBy": null,
+      "testedAt": null,
+      "clientVersion": null,
+      "connectorVersion": null,
+      "checks": {
+        "toolset-filtering": "pending",
+        "error-display": "pending",
+        "pagination": "pending",
+        "oauth-sign-in": "pending"
+      },
+      "notes": ""
+    }
+  ]
+}

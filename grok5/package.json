@@ -1,0 +1,90 @@
+{
+  "name": "couchers-mcp",
+  "version": "0.1.0",
+  "description": "Unofficial read-only Model Context Protocol server for a member's own Couchers.org account",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/georgebrata/couchers-mcp-test.git",
+    "directory": "grok5"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "couchers",
+    "grpc"
+  ],
+  "engines": {
+    "node": ">=24.11"
+  },
+  "bin": {
+    "couchers-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "proto/allowed-methods-v1.json",
+    "proto/LICENSE-upstream.md",
+    "README.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "test:integration": "vitest run -c vitest.integration.config.ts",
+    "integration:up": "node tests/integration/stack.mjs up",
+    "integration:seed": "node tests/integration/stack.mjs seed",
+    "integration:logs": "node tests/integration/stack.mjs logs",
+    "integration:down": "node tests/integration/stack.mjs down",
+    "test:soak": "vitest run -c vitest.soak.config.ts",
+    "test:conformance": "npm run build && node --import tsx tests/compat/conformance.ts",
+    "test:smoke": "node scripts/smoke-pack.mjs",
+    "check": "npm run lint && npm run typecheck && npm run test:coverage",
+    "proto:sync": "node scripts/sync-protos.mjs",
+    "proto:gen": "node scripts/gen-protos.mjs",
+    "proto:check": "node scripts/gen-protos.mjs --check",
+    "docs:gen": "node --import tsx scripts/gen-docs.mjs",
+    "docs:check": "node --import tsx scripts/gen-docs.mjs --check",
+    "dev:fake": "node --import tsx tests/fake-backend/dev.ts",
+    "release:gate": "node scripts/check-release-gate.mjs",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "@grpc/grpc-js": "1.14.7",
+    "@modelcontextprotocol/node": "2.1.3",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@opentelemetry/api": "1.9.1",
+    "oidc-provider": "9.16.4",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "optionalDependencies": {
+    "@napi-rs/keyring": "2.1.3"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "1.72.0",
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/node": "24.19.5",
+    "@types/oidc-provider": "9.16.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "fast-check": "5.0.1",
+    "prettier": "3.10.3",
+    "ts-proto": "2.25.26",
+    "tsx": "4.23.18",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "5.1.2"
+  }
+}

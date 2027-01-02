@@ -1,0 +1,33 @@
+{
+	admin off
+}
+
+{$MCP_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	request_body {
+		max_size 512KiB
+	}
+
+	# Health probes are for the orchestrator only.
+	@probes path /healthz /readyz
+	respond @probes 404
+
+	@app path /mcp /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/mcp /.well-known/oauth-authorization-server /oauth/*
+	handle @app {
+		reverse_proxy couchers-mcp:8787 {
+			# Deliver server-sent events immediately.
+			flush_interval -1
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	handle {
+		respond 404
+	}
+
+	# Access logs stay off because OAuth callback URLs carry authorization codes.
+}

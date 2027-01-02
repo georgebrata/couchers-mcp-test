@@ -1,0 +1,57 @@
+name: grok5 integration
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grok5-integration
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: grok5
+
+jobs:
+  integration:
+    name: Local Couchers stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: grok5/.nvmrc
+          cache: npm
+          cache-dependency-path: grok5/package-lock.json
+      - run: npm ci
+      - run: npm run integration:up
+      - run: npm run test:integration
+      - if: failure()
+        run: npm run integration:logs
+      - if: always()
+        run: npm run integration:down
+
+  soak:
+    name: Soak
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: grok5/.nvmrc
+          cache: npm
+          cache-dependency-path: grok5/package-lock.json
+      - run: npm ci
+      - run: npm run test:soak
+        env:
+          SOAK_SECONDS: '300'
