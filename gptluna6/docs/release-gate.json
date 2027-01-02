@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "approved": false,
+  "approver": null,
+  "approved_at": null,
+  "evidence": [],
+  "blocked_on": [
+    "Written upstream direction on personal automated use and identification headers",
+    "Approved path for a Couchers API key restricted to the exact read-method manifest",
+    "Local Couchers stack verification with scoped and unrestricted fixture keys",
+    "Remote OAuth security implementation and negative test coverage",
+    "Real-client compatibility evidence",
+    "Privacy and release review"
+  ]
+}

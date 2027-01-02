@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "methods": [
+    "/org.couchers.api.core.API/Ping",
+    "/org.couchers.api.account.Account/GetAccountInfo",
+    "/org.couchers.api.core.API/GetUser",
+    "/org.couchers.api.core.API/GetLiteUsers",
+    "/org.couchers.api.core.API/ListFriends",
+    "/org.couchers.api.core.API/ListFriendRequests",
+    "/org.couchers.api.requests.Requests/ListHostRequests",
+    "/org.couchers.api.requests.Requests/GetHostRequest",
+    "/org.couchers.api.requests.Requests/GetHostRequestMessages",
+    "/org.couchers.api.requests.Requests/ListStays",
+    "/org.couchers.api.requests.Requests/GetResponseRate",
+    "/org.couchers.api.conversations.Conversations/ListMessageThreads",
+    "/org.couchers.api.conversations.Conversations/GetGroupChatMessages",
+    "/org.couchers.api.conversations.Conversations/SearchMessages",
+    "/org.couchers.api.search.Search/UserSearchV2",
+    "/org.couchers.api.search.Search/EventSearch",
+    "/org.couchers.api.events.Events/GetEvent",
+    "/org.couchers.api.references.References/ListReferences",
+    "/org.couchers.api.references.References/ListPendingReferencesToWrite",
+    "/org.couchers.api.public_trips.PublicTrips/ListPublicTrips",
+    "/org.couchers.api.public_trips.PublicTrips/ListPublicTripsByUser",
+    "/org.couchers.api.communities.Communities/ListUserCommunities",
+    "/org.couchers.api.communities.Communities/SearchCommunities",
+    "/org.couchers.notifications.Notifications/ListNotifications"
+  ]
+}
