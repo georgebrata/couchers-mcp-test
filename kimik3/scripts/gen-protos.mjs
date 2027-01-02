@@ -1,0 +1,247 @@
+#!/usr/bin/env node
+// Generates TypeScript gRPC stubs and proto metadata into src/gen.
+// `--check` regenerates into a temporary directory and fails on any difference.
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { createFileRegistry, fromBinary, getOption, hasOption } from '@bufbuild/protobuf';
+import { FileDescriptorSetSchema } from '@bufbuild/protobuf/wkt';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const genDir = path.join(root, 'src', 'gen');
+const apiDir = path.join(root, 'proto', 'api');
+
+const TS_PROTO_OPTIONS = [
+  'outputServices=grpc-js',
+  'esModuleInterop=true',
+  'useOptionals=messages',
+  'forceLong=string',
+  'importSuffix=.js',
+  'oneof=unions',
+  'env=node',
+  'outputJsonMethods=false',
+];
+
+const bufBin = path.join(path.dirname(require.resolve('@bufbuild/buf/package.json')), 'bin', 'buf');
+const plugin = path.join(
+  path.dirname(require.resolve('ts-proto/package.json')),
+  'build',
+  'src',
+  'plugin.js',
+);
+
+function buf(args) {
+  const res = spawnSync(process.execPath, [bufBin, ...args], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    env: {
+      ...process.env,
+      BUF_CACHE_DIR: process.env.BUF_CACHE_DIR ?? path.join(os.tmpdir(), 'couchers-buf-cache'),
+    },
+  });
+  if (res.status !== 0) throw new Error(`buf ${args[0]} failed:\n${res.stderr || res.stdout}`);
+  return res.stdout;
+}
+
+function listFiles(dir, base = dir) {
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return entries
+    .flatMap((e) => {
+      const full = path.join(dir, e.name);
+      return e.isDirectory()
+        ? listFiles(full, base)
+        : [path.relative(base, full).split(path.sep).join('/')];
+    })
+    .sort();
+}
+
+function rateLimit(limit) {
+  if (!limit) return undefined;
+  const out = {};
+  if (limit.perIp !== undefined) out.perIp = limit.perIp;
+  if (limit.perUser !== undefined) out.perUser = limit.perUser;
+  if (limit.global !== undefined) out.global = limit.global;
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** Extracts auth levels, rate limits and sensitive field names from the compiled image. */
+function buildMeta(imagePath) {
+  const set = fromBinary(FileDescriptorSetSchema, readFileSync(imagePath));
+  const registry = createFileRegistry(set);
+  const ext = (name) => {
+    const e = registry.getExtension(name);
+    if (!e) throw new Error(`Missing proto extension ${name}`);
+    return e;
+  };
+  const authLevel = ext('auth_level');
+  const methodLimit = ext('rate_limit');
+  const defaultLimit = ext('rate_limit_default');
+  const aggregateLimit = ext('rate_limit_aggregate');
+  const sensitive = ext('sensitive');
+  const isToken = ext('is_token');
+  const opt = (desc, e) => (hasOption(desc, e) ? getOption(desc, e) : undefined);
+
+  const methods = {};
+  const services = {};
+  const sensitiveFields = new Set();
+  const walk = (msg) => {
+    for (const field of msg.fields) {
+      if (opt(field, sensitive) || opt(field, isToken)) {
+        sensitiveFields.add(field.name);
+        sensitiveFields.add(field.jsonName);
+      }
+    }
+    msg.nestedMessages.forEach(walk);
+  };
+  for (const file of set.file.map((f) => registry.getFile(f.name))) {
+    if (file.proto.name.startsWith('google/')) continue;
+    file.messages.forEach(walk);
+    for (const svc of file.services) {
+      const level = authLevel.enum.value[opt(svc, authLevel) ?? 0]?.name ?? 'AUTH_LEVEL_UNKNOWN';
+      const svcDefault = rateLimit(opt(svc, defaultLimit));
+      const aggregate = rateLimit(opt(svc, aggregateLimit));
+      services[svc.typeName] = {
+        authLevel: level,
+        ...(aggregate && { aggregateLimit: aggregate }),
+      };
+      for (const m of svc.methods) {
+        const limit = { ...svcDefault, ...rateLimit(opt(m, methodLimit)) };
+        methods[`/${svc.typeName}/${m.name}`] = {
+          service: svc.typeName,
+          authLevel: level,
+          kind: m.methodKind,
+          ...(Object.keys(limit).length && { rateLimit: limit }),
+        };
+      }
+    }
+  }
+  const sorted = (o) =>
+    Object.fromEntries(
+      Object.keys(o)
+        .sort()
+        .map((k) => [k, o[k]]),
+    );
+  const allowed = JSON.parse(
+    readFileSync(path.join(root, 'proto', 'allowed-methods-v1.json'), 'utf8'),
+  );
+  const pin = JSON.parse(readFileSync(path.join(root, 'proto', 'UPSTREAM_PIN.json'), 'utf8'));
+  const pem = readFileSync(path.join(root, 'proto', 'isrg-roots.pem'), 'utf8');
+  const json = (v) => JSON.stringify(v, null, 2);
+  return `// Generated by scripts/gen-protos.mjs. Do not edit.
+export interface ProtoRateLimit {
+  readonly perIp?: number;
+  readonly perUser?: number;
+  readonly global?: number;
+}
+export interface ProtoMethodMeta {
+  readonly service: string;
+  readonly authLevel: string;
+  readonly kind: string;
+  readonly rateLimit?: ProtoRateLimit;
+}
+export interface ProtoServiceMeta {
+  readonly authLevel: string;
+  readonly aggregateLimit?: ProtoRateLimit;
+}
+
+export const UPSTREAM_COMMIT = ${json(pin.commit)};
+
+export const ALLOWED_METHODS_MANIFEST = ${json(allowed)} as const;
+
+export const PROTO_SERVICES: Readonly<Record<string, ProtoServiceMeta>> = ${json(sorted(services))};
+
+export const PROTO_METHODS: Readonly<Record<string, ProtoMethodMeta>> = ${json(sorted(methods))};
+
+export const SENSITIVE_PROTO_FIELDS: readonly string[] = ${json([...sensitiveFields].sort())};
+
+export const ISRG_ROOTS_PEM = ${json(pem)};
+`;
+}
+
+// Drop generated modules that no root service imports (for example descriptor.proto).
+function pruneUnreachable(outDir) {
+  const pin = JSON.parse(readFileSync(path.join(root, 'proto', 'UPSTREAM_PIN.json'), 'utf8'));
+  const keep = new Set(['proto-meta.ts']);
+  const stack = pin.roots.map((r) => r.replace(/\.proto$/, '.ts'));
+  while (stack.length) {
+    const f = stack.pop();
+    if (keep.has(f)) continue;
+    keep.add(f);
+    const src = readFileSync(path.join(outDir, f), 'utf8');
+    for (const m of src.matchAll(/from "(\.{1,2}\/[^"]+)\.js"/g)) {
+      stack.push(path.posix.join(path.posix.dirname(f), m[1]) + '.ts');
+    }
+  }
+  for (const f of listFiles(outDir)) if (!keep.has(f)) rmSync(path.join(outDir, f));
+}
+
+function generate(outDir, workDir) {
+  mkdirSync(outDir, { recursive: true });
+  const template = {
+    version: 'v2',
+    plugins: [
+      {
+        local: [process.execPath, plugin],
+        out: outDir,
+        opt: TS_PROTO_OPTIONS,
+        include_imports: true,
+      },
+    ],
+  };
+  buf(['generate', apiDir, '--template', JSON.stringify(template)]);
+  const image = path.join(workDir, 'image.binpb');
+  buf(['build', apiDir, '--as-file-descriptor-set', '-o', image]);
+  writeFileSync(path.join(outDir, 'proto-meta.ts'), buildMeta(image));
+  pruneUnreachable(outDir);
+  for (const f of listFiles(outDir)) {
+    const full = path.join(outDir, f);
+    const src = readFileSync(full, 'utf8');
+    if (!src.startsWith('// @ts-nocheck')) writeFileSync(full, `// @ts-nocheck\n${src}`);
+  }
+}
+
+const { values } = parseArgs({ options: { check: { type: 'boolean', default: false } } });
+const work = mkdtempSync(path.join(os.tmpdir(), 'couchers-gen-'));
+try {
+  const out = path.join(work, 'gen');
+  generate(out, work);
+  const files = listFiles(out);
+  if (values.check) {
+    const existing = listFiles(genDir);
+    const all = new Set([...files, ...existing]);
+    const stale = [...all].filter(
+      (f) =>
+        !files.includes(f) ||
+        !existing.includes(f) ||
+        readFileSync(path.join(out, f), 'utf8') !==
+          readFileSync(path.join(genDir, f), 'utf8').replace(/\r\n/g, '\n'),
+    );
+    if (stale.length) {
+      console.error(`Generated code is stale. Run "npm run proto:gen".\n${stale.join('\n')}`);
+      process.exitCode = 1;
+    } else {
+      console.log(`Generated code is up to date (${files.length} files)`);
+    }
+  } else {
+    rmSync(genDir, { recursive: true, force: true });
+    for (const f of files) {
+      const target = path.join(genDir, f);
+      mkdirSync(path.dirname(target), { recursive: true });
+      writeFileSync(target, readFileSync(path.join(out, f)));
+    }
+    console.log(`Generated ${files.length} files in src/gen`);
+  }
+} finally {
+  rmSync(work, { recursive: true, force: true });
+}

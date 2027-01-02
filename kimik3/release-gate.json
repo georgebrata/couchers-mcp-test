@@ -1,0 +1,18 @@
+{
+  "$comment": "Phase 0 Go/No-Go release gate (PDF §8). A public release may only ship when every field below is affirmative. Tracked in docs/release-gate.md.",
+  "maintainerApproval": {
+    "confirmed": false,
+    "keyIssuancePath": "pending",
+    "reference": null,
+    "notes": "RFC to Couchers.org maintainers (GitHub Discussion) proposing (a) official API access guidance for personal MCP clients, (b) self-service or admin-approved personal issuance of 24-method read-only allowed_methods API keys, and (c) a long-term upstream OAuth 2.1 roadmap. Public release is blocked until written confirmation."
+  },
+  "compatibilityMatrix": {
+    "allPassed": false,
+    "checklist": "tests/compat/checklist.md"
+  },
+  "disclosures": {
+    "lastActiveNotice": true,
+    "privacyNotice": true,
+    "revocationGuide": true
+  }
+}

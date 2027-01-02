@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+tests/compat/out/
+tests/integration/out/
+.env
+.env.*
+!.env.example
+auth-state/

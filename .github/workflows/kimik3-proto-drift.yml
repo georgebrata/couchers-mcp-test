@@ -1,0 +1,69 @@
+name: kimik3 proto drift
+
+on:
+  schedule:
+    - cron: '17 4 * * 1' # weekly, Monday 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+defaults:
+  run:
+    working-directory: kimik3
+
+jobs:
+  drift:
+    name: Check upstream proto drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: kimik3/.nvmrc
+          cache: npm
+          cache-dependency-path: kimik3/package-lock.json
+      - run: npm ci
+
+      - name: Fetch upstream develop tip and re-sync
+        run: |
+          cp proto/UPSTREAM_PIN.json /tmp/pin-before.json
+          node scripts/sync-protos.mjs --ref develop
+          node scripts/gen-protos.mjs
+
+      - name: Typecheck and run mocked tests against the new protos
+        run: |
+          npm run typecheck
+          npm run test -- --reporter=dot
+
+      - name: Open an issue when the pin moved
+        if: failure() || success()
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        with:
+          script: |
+            const fs = require('fs');
+            const before = JSON.parse(fs.readFileSync('/tmp/pin-before.json', 'utf8'));
+            const after = JSON.parse(fs.readFileSync('kimik3/proto/UPSTREAM_PIN.json', 'utf8'));
+            if (before.commit === after.commit) {
+              core.info('No upstream drift detected.');
+              return;
+            }
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[kimik3] Couchers proto drift: ${before.commit.slice(0, 10)} → ${after.commit.slice(0, 10)}`,
+              body: [
+                'Weekly proto-drift check moved the upstream pin.',
+                '',
+                `- Previous: \`${before.commit}\``,
+                `- Current: \`${after.commit}\``,
+                '',
+                'Review the regenerated `src/gen/`, the 24-method parity test, and',
+                'the mocked test suite, then commit the updated pin and generated code.',
+              ].join('\n'),
+              labels: ['proto-drift', 'kimik3'],
+            });

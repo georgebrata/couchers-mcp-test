@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+src/gen/
+proto/api/
+package-lock.json
+tests/compat/out/
